@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xooxle Maps</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+.top{display:flex;align-items:center;gap:8px;padding:10px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.1);position:relative;z-index:1000}
+.logo{font-size:20px;font-weight:bold;color:#1a73e8;white-space:nowrap}
+.logo span{color:#ea4335}.logo b{color:#fbbc05}.logo i{color:#34a853;font-style:normal}
+#search{flex:1;padding:10px 14px;border:1px solid #ddd;border-radius:24px;outline:none;min-width:0}
+#btn{padding:10px 14px;background:#1a73e8;color:#fff;border:none;border-radius:24px;white-space:nowrap}
+#map{height:calc(100vh - 58px);width:100%}
+.back{text-decoration:none;color:#333;font-size:20px}
+</style>
+</head>
+<body>
+<div class="top">
+<a class="back" href="../index.html">⬅</a>
+<div class="logo">X<span>oo</span><b>x</b><i>le</i> Maps</div>
+<input id="search" placeholder="Rechercher un lieu... ex: Casablanca">
+<button id="btn" onclick="chercher()">Rechercher</button>
+</div>
+<div id="map"></div>
+<script>
+var map = L.map('map').setView([31.6258, -7.9891], 6);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+var marker;
+function chercher(){
+  var q = document.getElementById('search').value;
+  if(!q) return;
+  fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(q))
+  .then(r=>r.json()).then(d=>{
+    if(d.length>0){
+      var lat=d[0].lat, lon=d[0].lon;
+      map.setView([lat,lon],14);
+      if(marker) map.removeLayer(marker);
+      marker=L.marker([lat,lon]).addTo(map).bindPopup(d[0].display_name).openPopup();
+    } else alert('Lieu non trouvé');
+  });
+}
+document.getElementById('search').addEventListener('keydown',e=>{if(e.key==='Enter') chercher()});
+if(navigator.geolocation){
+  navigator.geolocation.getCurrentPosition(p=>{
+    map.setView([p.coords.latitude,p.coords.longitude],14);
+    L.marker([p.coords.latitude,p.coords.longitude]).addTo(map).bindPopup('Vous êtes ici').openPopup();
+  });
+}
+</script>
+</body>
+</html>
